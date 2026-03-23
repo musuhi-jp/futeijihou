@@ -15,9 +15,9 @@
 :root {
   --bg: #0d0d14;
   --surface: #13131f;
-  --border: rgba(255,255,255,0.07);
+  --border: rgba(255,255,255,0.12);
   --text: #f0ede8;
-  --muted: #6b6b80;
+  --muted: #a8a8bc;
   --gold: #c8952a;
   --gold-light: #e8b84b;
   --dawn: #e8956a;
@@ -91,7 +91,7 @@ header {
 
 .app-name {
   font-family: 'Noto Serif JP', serif;
-  font-size: 13px;
+  font-size: 15px;
   letter-spacing: 0.4em;
   color: var(--muted);
   margin-bottom: 6px;
@@ -102,7 +102,7 @@ header {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   letter-spacing: 0.05em;
   cursor: pointer;
@@ -133,7 +133,7 @@ header {
 
 .clock-modern {
   font-family: 'Noto Serif JP', serif;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--muted);
   letter-spacing: 0.15em;
   margin-bottom: 4px;
@@ -186,7 +186,7 @@ header {
 }
 
 .koku-period-label {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   letter-spacing: 0.2em;
   margin-bottom: 10px;
@@ -212,7 +212,7 @@ header {
 }
 
 .koku-romaji {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   letter-spacing: 0.15em;
   margin-bottom: 16px;
@@ -234,7 +234,7 @@ header {
 }
 
 .koku-progress-label {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   letter-spacing: 0.05em;
 }
@@ -256,7 +256,7 @@ header {
 }
 
 .info-card-label {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted);
   letter-spacing: 0.15em;
   margin-bottom: 8px;
@@ -265,11 +265,11 @@ header {
   gap: 6px;
 }
 
-.info-card-icon { font-size: 13px; }
+.info-card-icon { font-size: 16px; }
 
 .info-card-value {
   font-family: 'Noto Serif JP', serif;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 300;
   color: var(--text);
   letter-spacing: 0.05em;
@@ -277,7 +277,7 @@ header {
 }
 
 .info-card-sub {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -287,7 +287,7 @@ header {
 }
 
 .section-title {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   letter-spacing: 0.2em;
   margin-bottom: 12px;
@@ -325,7 +325,7 @@ header {
 
 .toki-kanji {
   font-family: 'Noto Serif JP', serif;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 300;
   color: var(--gold-light);
   width: 32px;
@@ -338,7 +338,7 @@ header {
 
 .toki-name {
   font-family: 'Noto Serif JP', serif;
-  font-size: 15px;
+  font-size: 17px;
   color: var(--text);
   letter-spacing: 0.1em;
   margin-bottom: 2px;
@@ -347,7 +347,7 @@ header {
 .toki-item.current .toki-name { color: var(--gold-light); }
 
 .toki-time-range {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   letter-spacing: 0.05em;
 }
@@ -357,13 +357,13 @@ header {
 }
 
 .toki-duration {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   letter-spacing: 0.05em;
 }
 
 .toki-now-badge {
-  font-size: 9px;
+  font-size: 11px;
   background: var(--gold);
   color: #000;
   padding: 2px 7px;
@@ -382,12 +382,12 @@ header {
 
 .dn-btn {
   flex: 1;
-  padding: 8px;
+  padding: 10px;
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--muted);
   font-family: 'Noto Sans JP', sans-serif;
-  font-size: 12px;
+  font-size: 14px;
   border-radius: 10px;
   cursor: pointer;
   letter-spacing: 0.05em;
@@ -411,14 +411,14 @@ header {
 }
 
 .explain-title {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--gold);
   letter-spacing: 0.2em;
   margin-bottom: 10px;
 }
 
 .explain-text {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.9;
 }
@@ -478,7 +478,7 @@ header {
   border-radius: 14px;
   padding: 16px 18px;
   margin-bottom: 16px;
-  font-size: 13px;
+  font-size: 14px;
   color: #e08080;
   line-height: 1.7;
 }
@@ -688,42 +688,63 @@ function calcSunTimes() {
 }
 
 function getSunTimes(date, lat, lon) {
-  // Astronomical algorithm for sunrise/sunset
+  // NOAA Solar Calculator algorithm (accurate to ~1 minute)
   const JD = toJulianDate(date);
-  const n = JD - 2451545.0;
-  const L = (280.46 + 0.9856474 * n) % 360;
-  const g = ((357.528 + 0.9856003 * n) % 360) * Math.PI / 180;
-  const lambda = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * Math.PI / 180;
-  const epsilon = 23.439 * Math.PI / 180;
-  const sinDec = Math.sin(epsilon) * Math.sin(lambda);
+  const T = (JD - 2451545.0) / 36525.0;
+
+  // Geometric mean longitude & anomaly
+  const L0 = (280.46646 + T * (36000.76983 + T * 0.0003032)) % 360;
+  const M = (357.52911 + T * (35999.05029 - 0.0001537 * T)) * Math.PI / 180;
+
+  // Equation of center
+  const C = (1.914602 - T * (0.004817 + 0.000014 * T)) * Math.sin(M)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * M)
+          + 0.000289 * Math.sin(3 * M);
+
+  const sunLon = L0 + C;
+  const omega = (125.04 - 1934.136 * T) * Math.PI / 180;
+  const lambda = (sunLon - 0.00569 - 0.00478 * Math.sin(omega)) * Math.PI / 180;
+
+  // Obliquity & declination
+  const eps0 = 23.0 + (26.0 + (21.448 - T * (46.8150 + T * (0.00059 - T * 0.001813))) / 60) / 60;
+  const eps = (eps0 + 0.00256 * Math.cos(omega)) * Math.PI / 180;
+  const sinDec = Math.sin(eps) * Math.sin(lambda);
   const dec = Math.asin(sinDec);
 
-  // Hour angle for sunrise/sunset
+  // Equation of time (minutes)
+  const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+  const y = Math.tan(eps / 2) ** 2;
+  const L0rad = L0 * Math.PI / 180;
+  const EoT = 4 * (180 / Math.PI) * (
+    y * Math.sin(2 * L0rad)
+    - 2 * e * Math.sin(M)
+    + 4 * e * y * Math.sin(M) * Math.cos(2 * L0rad)
+    - 0.5 * y * y * Math.sin(4 * L0rad)
+    - 1.25 * e * e * Math.sin(2 * M)
+  );
+
+  // Hour angle
   const cosH = (Math.cos(90.833 * Math.PI / 180) - Math.sin(lat * Math.PI / 180) * sinDec)
-               / (Math.cos(lat * Math.PI / 180) * Math.cos(dec));
+             / (Math.cos(lat * Math.PI / 180) * Math.cos(dec));
 
   if (cosH < -1 || cosH > 1) {
-    // Polar day/night fallback
     const noon = new Date(date);
     noon.setHours(12, 0, 0, 0);
     return { sunrise: noon.getTime() - 6 * 3600000, sunset: noon.getTime() + 6 * 3600000 };
   }
 
   const H = Math.acos(cosH) * 180 / Math.PI;
-  // Equation of time
-  const B = (360 / 365) * (n - 81) * Math.PI / 180;
-  const EoT = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
-  const timeOffset = EoT + 4 * (lon - 135); // JST offset from lon 135
 
-  const sunriseLocal = 720 - 4 * (lon - 135) - H - EoT; // minutes from midnight
-  const sunsetLocal  = 720 - 4 * (lon - 135) + H - EoT;
+  // Solar noon in JST (minutes from midnight)
+  const tzOffset = 9 * 60; // JST = UTC+9
+  const solarNoon = 720 - 4 * lon - EoT + tzOffset;
 
   const base = new Date(date);
   base.setHours(0, 0, 0, 0);
 
   return {
-    sunrise: base.getTime() + sunriseLocal * 60000,
-    sunset:  base.getTime() + sunsetLocal  * 60000,
+    sunrise: base.getTime() + (solarNoon - H * 4) * 60000,
+    sunset:  base.getTime() + (solarNoon + H * 4) * 60000,
   };
 }
 
