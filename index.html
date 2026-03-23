@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="不定時法">
+<link rel="manifest" href="manifest.json">
+<title>不定時法 — 刻の時計</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200;300;400;600&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d14;
+  --surface: #13131f;
+  --border: rgba(255,255,255,0.07);
+  --text: #f0ede8;
+  --muted: #6b6b80;
+  --gold: #c8952a;
+  --gold-light: #e8b84b;
+  --dawn: #e8956a;
+  --dusk: #7a6aaa;
+  --day: #f5d47a;
+  --night: #4a5a8a;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* Background sky gradient - changes dynamically */
+.sky-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  transition: background 3s ease;
+  background: radial-gradient(ellipse at 50% 0%, #1a1a3a 0%, #0d0d14 60%);
+}
+
+/* Stars */
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: white;
+  border-radius: 50%;
+  opacity: 0;
+  animation: twinkle var(--dur, 3s) ease-in-out infinite;
+  animation-delay: var(--del, 0s);
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0; }
+  50% { opacity: var(--max-op, 0.6); }
+}
+
+/* Main layout */
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Header */
+header {
+  padding: 52px 0 24px;
+  text-align: center;
+  animation: fadeDown 0.6s ease both;
+}
+
+.app-name {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  letter-spacing: 0.4em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.location-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 20px;
+  transition: color 0.2s;
+}
+
+.location-row:hover { color: var(--gold); }
+.location-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.7); }
+}
+
+/* Current time display */
+.current-time {
+  text-align: center;
+  margin-bottom: 8px;
+  animation: fadeUp 0.6s ease 0.1s both;
+}
+
+.clock-modern {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  margin-bottom: 4px;
+}
+
+.clock-digital {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 52px;
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+/* ===== DIAL ===== */
+.dial-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0 28px;
+  animation: fadeUp 0.6s ease 0.2s both;
+}
+
+.dial-svg {
+  width: 280px;
+  height: 280px;
+  filter: drop-shadow(0 0 30px rgba(200, 149, 42, 0.15));
+}
+
+/* Koku card */
+.koku-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px 24px;
+  margin-bottom: 16px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.6s ease 0.3s both;
+}
+
+.koku-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.6;
+}
+
+.koku-period-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.2em;
+  margin-bottom: 10px;
+}
+
+.koku-kanji {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 64px;
+  font-weight: 300;
+  color: var(--gold-light);
+  line-height: 1;
+  margin-bottom: 4px;
+  text-shadow: 0 0 40px rgba(232, 184, 75, 0.3);
+}
+
+.koku-name {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--text);
+  letter-spacing: 0.15em;
+  margin-bottom: 4px;
+}
+
+.koku-romaji {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  margin-bottom: 16px;
+}
+
+.koku-progress-wrap {
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  height: 3px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.koku-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  transition: width 1s linear;
+}
+
+.koku-progress-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+/* Info grid */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+  animation: fadeUp 0.6s ease 0.4s both;
+}
+
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 16px;
+}
+
+.info-card-label {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.info-card-icon { font-size: 13px; }
+
+.info-card-value {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--text);
+  letter-spacing: 0.05em;
+  margin-bottom: 2px;
+}
+
+.info-card-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Toki list */
+.toki-section {
+  animation: fadeUp 0.6s ease 0.5s both;
+}
+
+.section-title {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.2em;
+  margin-bottom: 12px;
+  padding-left: 4px;
+}
+
+.toki-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.toki-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+  position: relative;
+}
+
+.toki-item:last-child { border-bottom: none; }
+.toki-item.current {
+  background: rgba(200, 149, 42, 0.08);
+}
+
+.toki-item.current::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--gold);
+}
+
+.toki-kanji {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--gold-light);
+  width: 32px;
+  text-align: center;
+  margin-right: 14px;
+  flex-shrink: 0;
+}
+
+.toki-info { flex: 1; }
+
+.toki-name {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 15px;
+  color: var(--text);
+  letter-spacing: 0.1em;
+  margin-bottom: 2px;
+}
+
+.toki-item.current .toki-name { color: var(--gold-light); }
+
+.toki-time-range {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.toki-right {
+  text-align: right;
+}
+
+.toki-duration {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.toki-now-badge {
+  font-size: 9px;
+  background: var(--gold);
+  color: #000;
+  padding: 2px 7px;
+  border-radius: 10px;
+  letter-spacing: 0.05em;
+  margin-top: 4px;
+  display: inline-block;
+}
+
+/* Day/Night toggle */
+.dn-toggle {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.dn-btn {
+  flex: 1;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+}
+
+.dn-btn.active {
+  background: rgba(200, 149, 42, 0.15);
+  border-color: rgba(200, 149, 42, 0.4);
+  color: var(--gold-light);
+}
+
+/* Explanation */
+.explain-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-top: 16px;
+  animation: fadeUp 0.6s ease 0.6s both;
+}
+
+.explain-title {
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  margin-bottom: 10px;
+}
+
+.explain-text {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+/* Loading */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  transition: opacity 0.5s ease;
+}
+
+.loading-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-kanji {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 48px;
+  color: var(--gold);
+  animation: breathe 2s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.4; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.loading-text {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.2em;
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Error */
+.error-card {
+  background: rgba(180, 60, 60, 0.1);
+  border: 1px solid rgba(180, 60, 60, 0.3);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: #e08080;
+  line-height: 1.7;
+}
+</style>
+</head>
+<body>
+
+<!-- Sky background -->
+<div class="sky-bg" id="sky-bg"></div>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Loading -->
+<div class="loading-screen" id="loading">
+  <div class="loading-kanji">刻</div>
+  <div class="loading-text">現在地を取得中…</div>
+</div>
+
+<div class="app">
+  <header>
+    <div class="app-name">不 定 時 法</div>
+    <div class="location-row" onclick="retryLocation()">
+      <div class="location-dot"></div>
+      <span id="location-name">取得中…</span>
+    </div>
+  </header>
+
+  <div class="current-time">
+    <div class="clock-modern">現代時刻</div>
+    <div class="clock-digital" id="clock-digital">--:--:--</div>
+  </div>
+
+  <!-- Dial -->
+  <div class="dial-wrap">
+    <svg class="dial-svg" id="dial-svg" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+      <!-- Background circle -->
+      <circle cx="140" cy="140" r="130" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+      <circle cx="140" cy="140" r="110" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="0.5"/>
+
+      <!-- Day arc (top half) -->
+      <path id="day-arc" d="" fill="none" stroke-width="18" stroke-linecap="round"/>
+      <!-- Night arc (bottom half) -->
+      <path id="night-arc" d="" fill="none" stroke-width="18" stroke-linecap="round"/>
+
+      <!-- Toki divisions -->
+      <g id="toki-ticks"></g>
+
+      <!-- Sun/Moon position -->
+      <circle id="sun-moon-dot" cx="140" cy="10" r="8" fill="var(--gold)"/>
+
+      <!-- Center info -->
+      <text x="140" y="126" text-anchor="middle" font-family="'Noto Serif JP', serif" font-size="11" fill="rgba(255,255,255,0.3)" letter-spacing="3">刻</text>
+      <text id="dial-koku-kanji" x="140" y="158" text-anchor="middle" font-family="'Noto Serif JP', serif" font-size="38" font-weight="300" fill="#e8b84b"></text>
+      <text id="dial-koku-name" x="140" y="182" text-anchor="middle" font-family="'Noto Serif JP', serif" font-size="13" fill="rgba(240,237,232,0.7)" letter-spacing="2"></text>
+    </svg>
+  </div>
+
+  <!-- Error -->
+  <div class="error-card" id="error-card" style="display:none"></div>
+
+  <!-- Current koku card -->
+  <div class="koku-card">
+    <div class="koku-period-label" id="koku-period-label">◆ 昼の刻</div>
+    <div class="koku-kanji" id="koku-kanji">子</div>
+    <div class="koku-name" id="koku-name">ねのこく</div>
+    <div class="koku-romaji" id="koku-romaji">Ne no Koku</div>
+    <div class="koku-progress-wrap">
+      <div class="koku-progress-fill" id="koku-progress" style="width:0%"></div>
+    </div>
+    <div class="koku-progress-label" id="koku-progress-label">刻の経過: 0%</div>
+  </div>
+
+  <!-- Sun/moon info -->
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="info-card-label"><span class="info-card-icon">☀️</span>日の出</div>
+      <div class="info-card-value" id="sunrise-time">--:--</div>
+      <div class="info-card-sub" id="day-koku-length">昼一刻 --分</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label"><span class="info-card-icon">🌙</span>日の入り</div>
+      <div class="info-card-value" id="sunset-time">--:--</div>
+      <div class="info-card-sub" id="night-koku-length">夜一刻 --分</div>
+    </div>
+  </div>
+
+  <!-- Toki list -->
+  <div class="toki-section">
+    <div class="dn-toggle">
+      <button class="dn-btn active" id="btn-day" onclick="showToki('day')">☀ 昼の六刻</button>
+      <button class="dn-btn" id="btn-night" onclick="showToki('night')">🌙 夜の六刻</button>
+    </div>
+    <div class="section-title">一覧</div>
+    <div class="toki-list" id="toki-list"></div>
+  </div>
+
+  <!-- Explanation -->
+  <div class="explain-card">
+    <div class="explain-title">✦ 不定時法とは</div>
+    <div class="explain-text">
+      不定時法とは、日の出から日の入りまでの昼と、日の入りから日の出までの夜を、それぞれ六等分した時間の数え方です。季節によって昼夜の長さが変わるため、一刻の長さも毎日変わります。江戸時代まで日本で使われていた時間の概念です。
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== TOKI DATA =====
+const TOKI = [
+  { kanji: '子', name: 'ねのこく', romaji: 'Ne no Koku', base: 0 },   // 0 = midnight
+  { kanji: '丑', name: 'うしのこく', romaji: 'Ushi no Koku', base: 1 },
+  { kanji: '寅', name: 'とらのこく', romaji: 'Tora no Koku', base: 2 },
+  { kanji: '卯', name: 'うのこく', romaji: 'U no Koku', base: 3 },
+  { kanji: '辰', name: 'たつのこく', romaji: 'Tatsu no Koku', base: 4 },
+  { kanji: '巳', name: 'みのこく', romaji: 'Mi no Koku', base: 5 },
+  { kanji: '午', name: 'うまのこく', romaji: 'Uma no Koku', base: 6 },
+  { kanji: '未', name: 'ひつじのこく', romaji: 'Hitsuji no Koku', base: 7 },
+  { kanji: '申', name: 'さるのこく', romaji: 'Saru no Koku', base: 8 },
+  { kanji: '酉', name: 'とりのこく', romaji: 'Tori no Koku', base: 9 },
+  { kanji: '戌', name: 'いぬのこく', romaji: 'Inu no Koku', base: 10 },
+  { kanji: '亥', name: 'いのこく', romaji: 'I no Koku', base: 11 },
+];
+
+// Day toki order (sunrise to sunset): 卯辰巳午未申
+const DAY_TOKI_INDICES  = [3, 4, 5, 6, 7, 8];
+// Night toki order (sunset to sunrise): 酉戌亥子丑寅
+const NIGHT_TOKI_INDICES = [9, 10, 11, 0, 1, 2];
+
+// ===== STATE =====
+let lat = null, lon = null;
+let locationName = '不明';
+let sunriseMs = null, sunsetMs = null;
+let currentTokiMode = 'day';
+
+// ===== LOCATION =====
+function retryLocation() {
+  document.getElementById('location-name').textContent = '取得中…';
+  getLocation();
+}
+
+function getLocation() {
+  if (!navigator.geolocation) {
+    useDefaultLocation();
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      lat = pos.coords.latitude;
+      lon = pos.coords.longitude;
+      reverseGeocode(lat, lon);
+      calcSunTimes();
+      hideLoading();
+    },
+    err => {
+      useDefaultLocation();
+    },
+    { timeout: 8000 }
+  );
+}
+
+function useDefaultLocation() {
+  // Default: Tokyo
+  lat = 35.6762;
+  lon = 139.6503;
+  locationName = '東京（デフォルト）';
+  document.getElementById('location-name').textContent = locationName;
+  document.getElementById('error-card').style.display = 'block';
+  document.getElementById('error-card').textContent = '位置情報を取得できませんでした。東京のデータで表示しています。再取得するには上の位置アイコンをタップしてください。';
+  calcSunTimes();
+  hideLoading();
+}
+
+function reverseGeocode(lat, lon) {
+  // Use nominatim (free, no API key)
+  fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=ja`)
+    .then(r => r.json())
+    .then(data => {
+      const addr = data.address;
+      locationName = addr.prefecture || addr.state || addr.city || '不明';
+      document.getElementById('location-name').textContent = locationName;
+    })
+    .catch(() => {
+      // Fallback: determine prefecture from lat/lon approximately
+      locationName = getPrefectureApprox(lat, lon);
+      document.getElementById('location-name').textContent = locationName;
+    });
+}
+
+function getPrefectureApprox(lat, lon) {
+  // Very rough approximation
+  if (lat > 43) return '北海道';
+  if (lat > 40) return '東北地方';
+  if (lat > 36 && lon > 139.5) return '関東地方';
+  if (lat > 34.5 && lon < 137) return '中部地方';
+  if (lat > 34 && lon > 135 && lon < 136.5) return '近畿地方';
+  if (lat < 31) return '九州地方';
+  return '日本';
+}
+
+// ===== SUN TIMES (Astronomical calculation) =====
+function calcSunTimes() {
+  const now = new Date();
+  const times = getSunTimes(now, lat, lon);
+  sunriseMs = times.sunrise;
+  sunsetMs = times.sunset;
+  updateDisplay();
+}
+
+function getSunTimes(date, lat, lon) {
+  // Astronomical algorithm for sunrise/sunset
+  const JD = toJulianDate(date);
+  const n = JD - 2451545.0;
+  const L = (280.46 + 0.9856474 * n) % 360;
+  const g = ((357.528 + 0.9856003 * n) % 360) * Math.PI / 180;
+  const lambda = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * Math.PI / 180;
+  const epsilon = 23.439 * Math.PI / 180;
+  const sinDec = Math.sin(epsilon) * Math.sin(lambda);
+  const dec = Math.asin(sinDec);
+
+  // Hour angle for sunrise/sunset
+  const cosH = (Math.cos(90.833 * Math.PI / 180) - Math.sin(lat * Math.PI / 180) * sinDec)
+               / (Math.cos(lat * Math.PI / 180) * Math.cos(dec));
+
+  if (cosH < -1 || cosH > 1) {
+    // Polar day/night fallback
+    const noon = new Date(date);
+    noon.setHours(12, 0, 0, 0);
+    return { sunrise: noon.getTime() - 6 * 3600000, sunset: noon.getTime() + 6 * 3600000 };
+  }
+
+  const H = Math.acos(cosH) * 180 / Math.PI;
+  // Equation of time
+  const B = (360 / 365) * (n - 81) * Math.PI / 180;
+  const EoT = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  const timeOffset = EoT + 4 * (lon - 135); // JST offset from lon 135
+
+  const sunriseLocal = 720 - 4 * (lon - 135) - H - EoT; // minutes from midnight
+  const sunsetLocal  = 720 - 4 * (lon - 135) + H - EoT;
+
+  const base = new Date(date);
+  base.setHours(0, 0, 0, 0);
+
+  return {
+    sunrise: base.getTime() + sunriseLocal * 60000,
+    sunset:  base.getTime() + sunsetLocal  * 60000,
+  };
+}
+
+function toJulianDate(date) {
+  return date.getTime() / 86400000 + 2440587.5;
+}
+
+// ===== TOKI CALCULATION =====
+function getTokiInfo(nowMs) {
+  if (!sunriseMs || !sunsetMs) return null;
+
+  const dayLen = sunsetMs - sunriseMs;
+  const nightLen = 86400000 - dayLen;
+  const dayKokuLen = dayLen / 6;
+  const nightKokuLen = nightLen / 6;
+
+  const isDay = nowMs >= sunriseMs && nowMs < sunsetMs;
+
+  let tokiIndex, elapsed, kokuLen;
+
+  if (isDay) {
+    const dayElapsed = nowMs - sunriseMs;
+    const slot = Math.floor(dayElapsed / dayKokuLen);
+    const clampedSlot = Math.min(slot, 5);
+    tokiIndex = DAY_TOKI_INDICES[clampedSlot];
+    elapsed = dayElapsed - clampedSlot * dayKokuLen;
+    kokuLen = dayKokuLen;
+  } else {
+    // Night: sunset → midnight wraps
+    let nightElapsed;
+    if (nowMs >= sunsetMs) {
+      nightElapsed = nowMs - sunsetMs;
+    } else {
+      nightElapsed = (86400000 - sunsetMs) + nowMs;
+    }
+    const slot = Math.floor(nightElapsed / nightKokuLen);
+    const clampedSlot = Math.min(slot, 5);
+    tokiIndex = NIGHT_TOKI_INDICES[clampedSlot];
+    elapsed = nightElapsed - clampedSlot * nightKokuLen;
+    kokuLen = nightKokuLen;
+  }
+
+  const progress = Math.min((elapsed / kokuLen) * 100, 100);
+
+  return {
+    toki: TOKI[tokiIndex],
+    tokiIndex,
+    isDay,
+    progress,
+    kokuLen,
+    dayKokuLen,
+    nightKokuLen,
+  };
+}
+
+// ===== ALL TOKI SCHEDULE =====
+function getTokiSchedule() {
+  if (!sunriseMs || !sunsetMs) return { day: [], night: [] };
+
+  const dayLen = sunsetMs - sunriseMs;
+  const nightLen = 86400000 - dayLen;
+  const dayKokuLen = dayLen / 6;
+  const nightKokuLen = nightLen / 6;
+
+  const day = DAY_TOKI_INDICES.map((ti, i) => {
+    const start = sunriseMs + i * dayKokuLen;
+    const end = start + dayKokuLen;
+    return { toki: TOKI[ti], start, end, kokuLen: dayKokuLen };
+  });
+
+  const night = NIGHT_TOKI_INDICES.map((ti, i) => {
+    const start = sunsetMs + i * nightKokuLen;
+    const end = start + nightKokuLen;
+    return { toki: TOKI[ti], start, end, kokuLen: nightKokuLen };
+  });
+
+  return { day, night };
+}
+
+// ===== DISPLAY =====
+function formatTime(ms) {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function formatMinutes(ms) {
+  const mins = Math.round(ms / 60000);
+  return `${mins}分`;
+}
+
+let tokiMode = 'day';
+
+function showToki(mode) {
+  tokiMode = mode;
+  document.getElementById('btn-day').classList.toggle('active', mode === 'day');
+  document.getElementById('btn-night').classList.toggle('active', mode === 'night');
+  renderTokiList();
+}
+
+function renderTokiList() {
+  const schedule = getTokiSchedule();
+  const list = document.getElementById('toki-list');
+  const now = Date.now();
+  const items = tokiMode === 'day' ? schedule.day : schedule.night;
+
+  list.innerHTML = items.map(item => {
+    const isCurrent = now >= item.start && now < item.end;
+    return `
+      <div class="toki-item${isCurrent ? ' current' : ''}">
+        <div class="toki-kanji">${item.toki.kanji}</div>
+        <div class="toki-info">
+          <div class="toki-name">${item.toki.name}</div>
+          <div class="toki-time-range">${formatTime(item.start)} 〜 ${formatTime(item.end)}</div>
+        </div>
+        <div class="toki-right">
+          <div class="toki-duration">${formatMinutes(item.kokuLen)}</div>
+          ${isCurrent ? '<div class="toki-now-badge">いま</div>' : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateSkyBg(isDay, progress) {
+  const sky = document.getElementById('sky-bg');
+  if (isDay) {
+    // Dawn → day → dusk
+    if (progress < 0.15) {
+      sky.style.background = 'radial-gradient(ellipse at 50% 100%, #e8956a55 0%, #1a1a3a 50%, #0d0d14 100%)';
+    } else if (progress > 0.85) {
+      sky.style.background = 'radial-gradient(ellipse at 50% 100%, #7a6aaa55 0%, #1a1a3a 50%, #0d0d14 100%)';
+    } else {
+      sky.style.background = 'radial-gradient(ellipse at 50% 0%, #1a2a4a 0%, #0d0d14 60%)';
+    }
+  } else {
+    sky.style.background = 'radial-gradient(ellipse at 50% 0%, #0a0a1e 0%, #0d0d14 60%)';
+  }
+}
+
+function updateDial(nowMs, info) {
+  if (!sunriseMs || !sunsetMs || !info) return;
+
+  const svg = document.getElementById('dial-svg');
+  const cx = 140, cy = 140, r = 120;
+
+  // Day arc: top of circle = noon (12 o'clock = -90deg)
+  // Map sunrise→sunset to arc
+  const dayStart = sunriseMs;
+  const dayEnd = sunsetMs;
+  const nightStart = sunsetMs;
+  const nightEnd = sunriseMs + 86400000;
+
+  // Normalize: sunrise = -150deg, sunset = -30deg (top = noon = -90deg)
+  // Day occupies 120deg arc (sunrise at -150, sunset at -30, noon at -90)
+  // Night occupies 240deg arc
+  const dayArcStart = -150 * Math.PI / 180;
+  const dayArcEnd   = -30  * Math.PI / 180;
+  const nightArcStart = -30  * Math.PI / 180;
+  const nightArcEnd   = -150 * Math.PI / 180 + 2 * Math.PI;
+
+  function polarToXY(angle, radius) {
+    return {
+      x: cx + radius * Math.cos(angle),
+      y: cy + radius * Math.sin(angle)
+    };
+  }
+
+  function arcPath(startAngle, endAngle, radius) {
+    const start = polarToXY(startAngle, radius);
+    const end = polarToXY(endAngle, radius);
+    const largeArc = (endAngle - startAngle + 2 * Math.PI) % (2 * Math.PI) > Math.PI ? 1 : 0;
+    return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y}`;
+  }
+
+  // Day arc (golden)
+  document.getElementById('day-arc').setAttribute('d', arcPath(dayArcStart, dayArcEnd, r));
+  document.getElementById('day-arc').setAttribute('stroke', 'rgba(200,149,42,0.35)');
+
+  // Night arc (blue)
+  document.getElementById('night-arc').setAttribute('d', arcPath(nightArcStart, nightArcEnd, r));
+  document.getElementById('night-arc').setAttribute('stroke', 'rgba(74,90,138,0.35)');
+
+  // Toki tick marks
+  const schedule = getTokiSchedule();
+  const ticks = document.getElementById('toki-ticks');
+  ticks.innerHTML = '';
+
+  [...schedule.day, ...schedule.night].forEach(item => {
+    // Map time to angle
+    const angle = timeToAngle(item.start, dayStart, dayEnd);
+    const inner = polarToXY(angle, r - 14);
+    const outer = polarToXY(angle, r + 6);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', inner.x); line.setAttribute('y1', inner.y);
+    line.setAttribute('x2', outer.x); line.setAttribute('y2', outer.y);
+    line.setAttribute('stroke', 'rgba(255,255,255,0.2)');
+    line.setAttribute('stroke-width', '1');
+    ticks.appendChild(line);
+  });
+
+  // Sun/moon position
+  const sunAngle = timeToAngle(nowMs, dayStart, dayEnd);
+  const sunPos = polarToXY(sunAngle, r);
+  const sunMoon = document.getElementById('sun-moon-dot');
+  sunMoon.setAttribute('cx', sunPos.x);
+  sunMoon.setAttribute('cy', sunPos.y);
+  sunMoon.setAttribute('fill', info.isDay ? '#f5d47a' : '#b0b8d8');
+  sunMoon.setAttribute('r', info.isDay ? '8' : '6');
+
+  // Glow filter
+  const glowColor = info.isDay ? '#f5d47a' : '#b0b8d8';
+  sunMoon.style.filter = `drop-shadow(0 0 6px ${glowColor})`;
+
+  // Center text
+  document.getElementById('dial-koku-kanji').textContent = info.toki.kanji;
+  document.getElementById('dial-koku-name').textContent = info.toki.name;
+}
+
+function timeToAngle(timeMs, sunriseMs, sunsetMs) {
+  // Map any time to a dial angle
+  // noon (-90deg) = sunriseMs + (sunsetMs-sunriseMs)/2
+  const noon = (sunriseMs + sunsetMs) / 2;
+  const dayLen = sunsetMs - sunriseMs;
+  const nightLen = 86400000 - dayLen;
+
+  let diffFromNoon = timeMs - noon;
+  // Normalize to -43200000 .. 43200000
+  if (diffFromNoon > 43200000) diffFromNoon -= 86400000;
+  if (diffFromNoon < -43200000) diffFromNoon += 86400000;
+
+  // Day half: ±(dayLen/2) maps to ±60deg from top (-90deg)
+  // Night half: ±(nightLen/2) maps to ±(180-60)=±120deg from bottom (90deg)
+  let angle;
+  const halfDay = dayLen / 2;
+  const halfNight = nightLen / 2;
+
+  if (Math.abs(diffFromNoon) <= halfDay) {
+    angle = (-Math.PI / 2) + (diffFromNoon / halfDay) * (Math.PI / 3);
+  } else {
+    const nightDiff = diffFromNoon > 0 ? diffFromNoon - halfDay : diffFromNoon + halfDay;
+    const sign = diffFromNoon > 0 ? 1 : -1;
+    const nightFrac = Math.abs(nightDiff) / halfNight;
+    angle = (Math.PI / 2) + sign * nightFrac * (2 * Math.PI / 3);
+    if (sign < 0) angle += 2 * Math.PI;
+  }
+
+  return angle;
+}
+
+function updateDisplay() {
+  const now = new Date();
+  const nowMs = now.getTime();
+
+  // Digital clock
+  document.getElementById('clock-digital').textContent =
+    `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+
+  if (!sunriseMs || !sunsetMs) return;
+
+  const info = getTokiInfo(nowMs);
+  if (!info) return;
+
+  // Main koku card
+  document.getElementById('koku-period-label').textContent = info.isDay ? '◆ 昼の刻' : '◆ 夜の刻';
+  document.getElementById('koku-kanji').textContent = info.toki.kanji;
+  document.getElementById('koku-name').textContent = info.toki.name;
+  document.getElementById('koku-romaji').textContent = info.toki.romaji;
+  document.getElementById('koku-progress').style.width = `${info.progress.toFixed(1)}%`;
+  document.getElementById('koku-progress-label').textContent = `刻の経過: ${info.progress.toFixed(0)}%`;
+
+  // Sun times
+  document.getElementById('sunrise-time').textContent = formatTime(sunriseMs);
+  document.getElementById('sunset-time').textContent = formatTime(sunsetMs);
+  document.getElementById('day-koku-length').textContent = `昼一刻 ${formatMinutes(info.dayKokuLen)}`;
+  document.getElementById('night-koku-length').textContent = `夜一刻 ${formatMinutes(info.nightKokuLen)}`;
+
+  // Sky + dial
+  const dayProgress = (nowMs - sunriseMs) / (sunsetMs - sunriseMs);
+  updateSkyBg(info.isDay, dayProgress);
+  updateDial(nowMs, info);
+
+  // Toki list
+  renderTokiList();
+
+  // Stars visibility
+  updateStars(!info.isDay);
+}
+
+function updateStars(visible) {
+  const stars = document.querySelectorAll('.star');
+  stars.forEach(s => {
+    s.style.setProperty('--max-op', visible ? (Math.random() * 0.5 + 0.3).toString() : '0');
+  });
+}
+
+// ===== STARS =====
+function createStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = `${Math.random() * 100}%`;
+    star.style.top = `${Math.random() * 60}%`;
+    star.style.setProperty('--dur', `${2 + Math.random() * 4}s`);
+    star.style.setProperty('--del', `${Math.random() * 4}s`);
+    star.style.setProperty('--max-op', '0');
+    container.appendChild(star);
+  }
+}
+
+function hideLoading() {
+  setTimeout(() => {
+    document.getElementById('loading').classList.add('hidden');
+    setTimeout(() => document.getElementById('loading').remove(), 500);
+  }, 800);
+}
+
+// ===== INIT =====
+createStars();
+getLocation();
+
+// Update every second
+setInterval(() => {
+  updateDisplay();
+  // Recalculate sun times at midnight
+  const now = new Date();
+  if (now.getHours() === 0 && now.getMinutes() === 0 && now.getSeconds() < 2) {
+    calcSunTimes();
+  }
+}, 1000);
+</script>
+
+</body>
+</html>
